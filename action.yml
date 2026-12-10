@@ -1,0 +1,26 @@
+name: "CivicAccess WCAG 2.2 AA Auditor"
+description: "Audit HTML files for WCAG 2.2 AA compliance and emit JSON, SARIF 2.1.0, or HTML reports."
+inputs:
+  path:
+    description: "File or directory of HTML files to audit"
+    required: true
+  format:
+    description: "Output format (json, sarif, html)"
+    required: false
+    default: "sarif"
+  fail-on:
+    description: "Fail workflow on error, warning, or none"
+    required: false
+    default: "error"
+runs:
+  using: "composite"
+  steps:
+    - uses: actions/setup-python@v5
+      with:
+        python-version: "3.11"
+    - shell: bash
+      run: |
+        PYTHONPATH="${{ github.action_path }}/src" python -m civicaccess.cli \
+          --path "${{ inputs.path }}" \
+          --format "${{ inputs.format }}" \
+          --fail-on "${{ inputs.fail-on }}"

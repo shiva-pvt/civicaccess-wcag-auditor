@@ -1,0 +1,68 @@
+"""Unit and CLI tests for CivicAccess WCAG 2.2 Auditor."""
+
+import json
+from pathlib import Path
+import unittest
+
+from civicaccess.auditor import audit_html
+from civicaccess.cli import main as cli_main
+from civicaccess.contrast import contrast_ratio, meets_wcag_aa
+from civicaccess.reporters import to_html_report, to_sarif
+
+
+class TestContrastMath(unittest.TestCase):
+    def test_black_on_white_is_21_to_1(self) -> None:
+        self.assertEqual(contrast_ratio("#000000", "#FFFFFF"), 21.0)
+        ok, ratio = meets_wcag_aa("#0F172A", "#FFFFFF")
+        self.assertTrue(ok)
+        self.assertGreater(ratio, 15.0)
+
+    def test_low_contrast_fails_wcag_aa(self) -> None:
+        ok, ratio = meets_wcag_aa("#94A3B8", "#CBD5E1")
+        self.assertFalse(ok)
+        self.assertLess(ratio, 4.5)
+
+
+class TestHtmlAuditor(unittest.TestCase):
+    def test_accessible_sample_scores_100(self) -> None:
+        sample = Path(__file__).resolve().parent.parent / "examples" / "accessible_portal.html"
+        report = audit_html(sample.read_text(encoding="utf-8"), source=str(sample))
+        self.assertEqual(report["score"], 100)
+        self.assertEqual(report["errorCount"], 0)
+        self.assertEqual(report["warningCount"], 0)
+
+    def test_detects_missing_alt_lang_label_heading_skip_and_contrast(self) -> None:
+        bad_html = """
+        <html>
+          <body>
+            <h1>Title</h1>
+            <h3>Skipped H2</h3>
+            <img src="hero.png">
+            <input type="text" id="email">
+            <button></button>
+            <p style="color: #999999; background-color: #AAAAAA;">Unreadable</p>
+          </body>
+        </html>
+        """
+        report = audit_html(bad_html, source="bad.html")
+        rule_ids = {f["rule_id"] for f in report["findings"]}
+        self.assertIn("MISSING_HTML_LANG", rule_ids)
+        self.assertIn("HEADING_ORDER_SKIP", rule_ids)
+        self.assertIn("IMG_MISSING_ALT", rule_ids)
+        self.assertIn("UNLABELED_FORM_CONTROL", rule_ids)
+        self.assertIn("EMPTY_INTERACTIVE_NAME", rule_ids)
+        self.assertIn("LOW_CONTRAST_INLINE", rule_ids)
+
+    def test_sarif_and_html_reporters_and_cli(self) -> None:
+        sample = Path(__file__).resolve().parent.parent / "examples" / "accessible_portal.html"
+        report = audit_html(sample.read_text(encoding="utf-8"), source="accessible_portal.html")
+        sarif = json.loads(to_sarif([report]))
+        self.assertEqual(sarif["version"], "2.1.0")
+        html_out = to_html_report([report])
+        self.assertIn("CivicAccess WCAG 2.2 AA Audit", html_out)
+        exit_code = cli_main(["--path", str(sample), "--format", "json"])
+        self.assertEqual(exit_code, 0)
+
+
+if __name__ == "__main__":
+    unittest.main()

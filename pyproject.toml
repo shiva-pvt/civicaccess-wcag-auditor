@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "civicaccess-wcag-auditor"
+version = "1.0.0"
+description = "Open-source WCAG 2.2 AA accessibility, relative-luminance contrast, and SARIF 2.1.0 CI gate for community and public-interest websites."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.11"
+authors = [{ name = "Gnana Shiva (@shiva-pvt)" }]
+
+[project.scripts]
+civicaccess = "civicaccess.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
