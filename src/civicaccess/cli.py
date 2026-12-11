@@ -8,7 +8,7 @@ from pathlib import Path
 import sys
 
 from civicaccess.auditor import audit_html
-from civicaccess.reporters import to_html_report, to_sarif
+from civicaccess.reporters import to_html_report, to_sarif, to_table_report
 
 
 def collect_html_files(target: Path) -> list[Path]:
@@ -20,7 +20,7 @@ def collect_html_files(target: Path) -> list[Path]:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Audit HTML files for WCAG 2.2 AA compliance.")
     parser.add_argument("--path", required=True, help="HTML file or directory to audit")
-    parser.add_argument("--format", choices=["json", "sarif", "html"], default="json")
+    parser.add_argument("--format", choices=["json", "sarif", "html", "table"], default="json")
     parser.add_argument("--fail-on", choices=["none", "error", "warning"], default="error")
     args = parser.parse_args(argv)
 
@@ -35,6 +35,8 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps(reports, indent=2))
     elif args.format == "sarif":
         print(to_sarif(reports))
+    elif args.format == "table":
+        print(to_table_report(reports))
     else:
         print(to_html_report(reports))
 

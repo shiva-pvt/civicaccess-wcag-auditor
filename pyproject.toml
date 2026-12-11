@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "civicaccess-wcag-auditor"
-version = "1.1.0"
+version = "1.2.0"
 description = "Open-source WCAG 2.2 AA accessibility, relative-luminance contrast, and SARIF 2.1.0 CI gate for community and public-interest websites."
 readme = "README.md"
 license = { text = "MIT" }

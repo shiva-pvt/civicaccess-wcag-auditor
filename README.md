@@ -11,13 +11,11 @@
 
 ## Architecture
 
-```mermaid
-flowchart LR
-  HTML["HTML / Static Site"] --> Parser["HTML AST Auditor (auditor.py)"]
-  Parser --> Contrast["sRGB Relative Luminance Solver (contrast.py)"]
-  Parser --> Rules["WCAG 2.2 Rules (1.1.1, 1.3.1, 1.4.3, 2.4.2, 3.1.1, 4.1.2)"]
-  Rules --> Reporters["JSON · SARIF 2.1.0 · HTML Report"]
-```
+<div align="center">
+  <img src="./assets/pipeline-diagram.svg" alt="CivicAccess WCAG 2.2 Pipeline" width="100%"/>
+</div>
+
+See [`ADR-0001`](./docs/adr/0001-wcag22-sarif-pipeline.md) for zero-dependency AST & SARIF design rationale.
 
 ## Rules Implemented
 - **WCAG 1.1.1 (`IMG_MISSING_ALT`):** Images missing descriptive `alt` text (respecting decorative `role="presentation"` / `aria-hidden="true"`).

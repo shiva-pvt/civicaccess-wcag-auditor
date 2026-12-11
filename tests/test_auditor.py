@@ -7,7 +7,7 @@ import unittest
 from civicaccess.auditor import audit_html
 from civicaccess.cli import main as cli_main
 from civicaccess.contrast import contrast_ratio, meets_wcag_aa
-from civicaccess.reporters import to_html_report, to_sarif
+from civicaccess.reporters import to_html_report, to_sarif, to_table_report
 
 
 class TestContrastMath(unittest.TestCase):
@@ -62,7 +62,9 @@ class TestHtmlAuditor(unittest.TestCase):
         self.assertEqual(sarif["version"], "2.1.0")
         html_out = to_html_report([report])
         self.assertIn("CivicAccess WCAG 2.2 AA Audit", html_out)
-        exit_code = cli_main(["--path", str(sample), "--format", "json"])
+        table_out = to_table_report([report])
+        self.assertIn("| 100/100 |", table_out)
+        exit_code = cli_main(["--path", str(sample), "--format", "table"])
         self.assertEqual(exit_code, 0)
 
 

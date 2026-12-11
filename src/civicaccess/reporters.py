@@ -74,3 +74,12 @@ def to_html_report(audit_results: list[dict[str, object]]) -> str:
         "th,td{border:1px solid #334155;padding:.6rem;text-align:left;}</style></head>"
         f"<body><main><h1>CivicAccess WCAG 2.2 AA Audit</h1>{''.join(sections)}</main></body></html>"
     )
+
+
+def to_table_report(audit_results: list[dict[str, object]]) -> str:
+    """Renders an executive Markdown/terminal scorecard for CI logs and PR summaries."""
+    lines = ["| Source | Score | Errors | Warnings | Status |", "| :--- | :---: | :---: | :---: | :--- |"]
+    for r in audit_results:
+        status = "PASS" if int(r["errorCount"]) == 0 else "FAIL"
+        lines.append(f"| {r['source']} | {r['score']}/100 | {r['errorCount']} | {r['warningCount']} | {status} |")
+    return "\n".join(lines)
