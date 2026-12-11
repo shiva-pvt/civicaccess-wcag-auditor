@@ -10,6 +10,7 @@ from civicaccess.contrast import meets_wcag_aa
 
 STYLE_COLOR_RE = re.compile(r"(?:^|;)\s*color\s*:\s*(#[0-9a-fA-F]{3,6})", re.IGNORECASE)
 STYLE_BG_RE = re.compile(r"(?:^|;)\s*background(?:-color)?\s*:\s*(#[0-9a-fA-F]{3,6})", re.IGNORECASE)
+GENERIC_LINK_TEXTS = frozenset({"click here", "here", "read more", "more", "learn more", "link"})
 
 
 @dataclass(frozen=True)
@@ -119,6 +120,16 @@ class _AuditHTMLParser(HTMLParser):
                             severity="error",
                             line=line,
                             message=f"<{tag}> has no visible text or aria-label.",
+                        )
+                    )
+                elif open_tag == "a" and accessible_name.lower() in GENERIC_LINK_TEXTS:
+                    self.findings.append(
+                        Finding(
+                            rule_id="LINK_GENERIC_TEXT",
+                            wcag_sc="2.4.4",
+                            severity="warning",
+                            line=line,
+                            message=f"<a> text {accessible_name!r} lacks descriptive link purpose.",
                         )
                     )
 

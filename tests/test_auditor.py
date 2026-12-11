@@ -40,6 +40,7 @@ class TestHtmlAuditor(unittest.TestCase):
             <img src="hero.png">
             <input type="text" id="email">
             <button></button>
+            <a href="/guide">click here</a>
             <p style="color: #999999; background-color: #AAAAAA;">Unreadable</p>
           </body>
         </html>
@@ -51,6 +52,7 @@ class TestHtmlAuditor(unittest.TestCase):
         self.assertIn("IMG_MISSING_ALT", rule_ids)
         self.assertIn("UNLABELED_FORM_CONTROL", rule_ids)
         self.assertIn("EMPTY_INTERACTIVE_NAME", rule_ids)
+        self.assertIn("LINK_GENERIC_TEXT", rule_ids)
         self.assertIn("LOW_CONTRAST_INLINE", rule_ids)
 
     def test_sarif_and_html_reporters_and_cli(self) -> None:
