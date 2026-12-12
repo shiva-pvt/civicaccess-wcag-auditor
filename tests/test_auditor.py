@@ -2,6 +2,7 @@
 
 import json
 from pathlib import Path
+import tempfile
 import unittest
 
 from civicaccess.auditor import audit_html
@@ -66,6 +67,13 @@ class TestHtmlAuditor(unittest.TestCase):
         self.assertIn("| 100/100 |", table_out)
         exit_code = cli_main(["--path", str(sample), "--format", "table"])
         self.assertEqual(exit_code, 0)
+
+    def test_cli_fail_on_gate_blocks_violations(self) -> None:
+        with tempfile.TemporaryDirectory() as tmpdir:
+            bad_file = Path(tmpdir) / "broken.html"
+            bad_file.write_text("<html><body><img src='x.png'></body></html>", encoding="utf-8")
+            self.assertEqual(cli_main(["--path", str(bad_file), "--format", "sarif", "--fail-on", "error"]), 1)
+            self.assertEqual(cli_main(["--path", str(bad_file), "--format", "json", "--fail-on", "none"]), 0)
 
 
 if __name__ == "__main__":
