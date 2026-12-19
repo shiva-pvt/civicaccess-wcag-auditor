@@ -7,7 +7,7 @@ import unittest
 
 from civicaccess.auditor import audit_html
 from civicaccess.cli import main as cli_main
-from civicaccess.contrast import contrast_ratio, meets_wcag_aa
+from civicaccess.contrast import contrast_ratio, meets_wcag_aa, meets_wcag_aaa
 from civicaccess.reporters import to_html_report, to_sarif, to_table_report
 
 
@@ -22,6 +22,13 @@ class TestContrastMath(unittest.TestCase):
         ok, ratio = meets_wcag_aa("#94A3B8", "#CBD5E1")
         self.assertFalse(ok)
         self.assertLess(ratio, 4.5)
+
+    def test_wcag_aaa_contrast_thresholds(self) -> None:
+        ok_normal, ratio = meets_wcag_aaa("#767676", "#FFFFFF")
+        self.assertFalse(ok_normal)
+        self.assertGreaterEqual(ratio, 4.5)
+        ok_large, _ = meets_wcag_aaa("#767676", "#FFFFFF", large_text=True)
+        self.assertTrue(ok_large)
 
 
 class TestHtmlAuditor(unittest.TestCase):

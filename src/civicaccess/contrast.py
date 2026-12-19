@@ -44,3 +44,10 @@ def meets_wcag_aa(fg_hex: str, bg_hex: str, *, large_text: bool = False) -> tupl
     ratio = contrast_ratio(fg_hex, bg_hex)
     threshold = 3.0 if large_text else 4.5
     return ratio >= threshold, ratio
+
+
+def meets_wcag_aaa(fg_hex: str, bg_hex: str, *, large_text: bool = False) -> tuple[bool, float]:
+    """Checks WCAG 2.2 AAA threshold (7.0:1 normal text, 4.5:1 large text)."""
+    ratio = contrast_ratio(fg_hex, bg_hex)
+    threshold = 4.5 if large_text else 7.0
+    return ratio >= threshold, ratio
