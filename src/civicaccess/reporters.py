@@ -83,3 +83,16 @@ def to_table_report(audit_results: list[dict[str, object]]) -> str:
         status = "PASS" if int(r["errorCount"]) == 0 else "FAIL"
         lines.append(f"| {r['source']} | {r['score']}/100 | {r['errorCount']} | {r['warningCount']} | {status} |")
     return "\n".join(lines)
+
+
+def to_csv_report(audit_results: list[dict[str, object]]) -> str:
+    """Renders findings as CSV rows (source,severity,rule_id,wcag_sc,line,message)."""
+    rows = ["source,severity,rule_id,wcag_sc,line,message"]
+    for report in audit_results:
+        src = str(report["source"]).replace('"', '""')
+        for f in report["findings"]:  # type: ignore[index]
+            msg = str(f["message"]).replace('"', '""')
+            rows.append(
+                f'"{src}",{f["severity"]},{f["rule_id"]},{f["wcag_sc"]},{int(f["line"])},"{msg}"'
+            )
+    return "\n".join(rows)

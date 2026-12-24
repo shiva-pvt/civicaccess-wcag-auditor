@@ -8,7 +8,7 @@ import unittest
 from civicaccess.auditor import audit_html
 from civicaccess.cli import main as cli_main
 from civicaccess.contrast import contrast_ratio, meets_wcag_aa, meets_wcag_aaa
-from civicaccess.reporters import to_html_report, to_sarif, to_table_report
+from civicaccess.reporters import to_csv_report, to_html_report, to_sarif, to_table_report
 
 
 class TestContrastMath(unittest.TestCase):
@@ -81,6 +81,12 @@ class TestHtmlAuditor(unittest.TestCase):
             bad_file.write_text("<html><body><img src='x.png'></body></html>", encoding="utf-8")
             self.assertEqual(cli_main(["--path", str(bad_file), "--format", "sarif", "--fail-on", "error"]), 1)
             self.assertEqual(cli_main(["--path", str(bad_file), "--format", "json", "--fail-on", "none"]), 0)
+
+    def test_csv_reporter_outputs_findings(self) -> None:
+        report = audit_html("<html><body><img src='x.png'></body></html>", source="x.html")
+        csv_text = to_csv_report([report])
+        self.assertIn("source,severity,rule_id,wcag_sc,line,message", csv_text)
+        self.assertIn("IMG_MISSING_ALT", csv_text)
 
 
 if __name__ == "__main__":
